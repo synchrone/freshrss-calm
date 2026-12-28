@@ -19,8 +19,10 @@ A calmer front page for [FreshRSS](https://freshrss.org), built from the ideas i
 Run this in FreshRSS's `extensions` directory:
 
 ```bash
-mkdir -p xExtension-Calm && curl -fsSL https://github.com/synchrone/freshrss-calm/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C xExtension-Calm
+mkdir -p xExtension-Calm && php -r 'readfile("https://github.com/synchrone/freshrss-calm/archive/refs/heads/main.tar.gz");' | tar -xz --strip-components=1 -C xExtension-Calm
 ```
+
+It needs only `php` and `tar`, which every FreshRSS install has.
 
 Then, in FreshRSS:
 
