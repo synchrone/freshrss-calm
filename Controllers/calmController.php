@@ -34,28 +34,41 @@ final class FreshExtension_calm_Controller extends FreshRSS_ActionController {
 
 	public function indexAction(): void {
 		$perFeed = $this->extension->postsPerFeed();
+		$hideRead = $this->extension->hideRead();
 		$candidates = $this->store->latestPerFeed(max($perFeed, self::BATCH_POSTS) + self::CANDIDATE_MARGIN);
 		$sections = array_fill_keys(CalmLevels::ALL, []);
+		$caughtUp = [];
 		$now = time();
 
 		foreach ($this->feeds() as $feed) {
 			$level = CalmLevels::of($feed);
 			$shown = $this->split($feed, $candidates[$feed->id()] ?? [])['shown'];
-			$limit = $level === CalmLevels::BATCH ? self::BATCH_POSTS : $perFeed;
-			$sections[$level][] = [
+			$window = array_slice($shown, 0, $level === CalmLevels::BATCH ? self::BATCH_POSTS : $perFeed);
+			if ($hideRead) {
+				$window = array_values(array_filter($window, static fn(array $post): bool => !$post['read']));
+			}
+			$item = [
 				'feed' => $feed,
 				'level' => $level,
 				'latest' => $shown[0]['date'] ?? 0,
-				'recent' => count(array_filter($shown, static fn(array $post): bool => $post['date'] > $now - self::WEEK)),
-				'posts' => $level === CalmLevels::FRONT || $level === CalmLevels::BATCH ? $this->store->fillWords(array_slice($shown, 0, $limit)) : [],
+				'newest' => $window[0]['date'] ?? 0,
+				'recent' => count(array_filter($hideRead ? $window : $shown, static fn(array $post): bool => $post['date'] > $now - self::WEEK)),
+				'posts' => $level === CalmLevels::FRONT || $level === CalmLevels::BATCH ? $this->store->fillWords($window) : [],
 			];
+			if ($hideRead && $level === CalmLevels::FRONT && $window === []) {
+				$caughtUp[] = $item;
+			} else {
+				$sections[$level][] = $item;
+			}
 		}
 
 		usort($sections[CalmLevels::FRONT], static fn(array $a, array $b): int =>
-			[$b['latest'], self::sortName($a['feed'])] <=> [$a['latest'], self::sortName($b['feed'])]);
+			[$b['newest'], self::sortName($a['feed'])] <=> [$a['newest'], self::sortName($b['feed'])]);
+		$byName = static fn(array $a, array $b): int => self::sortName($a['feed']) <=> self::sortName($b['feed']);
 		foreach ([CalmLevels::BATCH, CalmLevels::SHELF, CalmLevels::MUTED] as $level) {
-			usort($sections[$level], static fn(array $a, array $b): int => self::sortName($a['feed']) <=> self::sortName($b['feed']));
+			usort($sections[$level], $byName);
 		}
+		usort($caughtUp, $byName);
 
 		$feeds = $this->feeds();
 		$continue = [];
@@ -66,7 +79,14 @@ final class FreshExtension_calm_Controller extends FreshRSS_ActionController {
 		}
 
 		FreshRSS_View::prependTitle('Calm · ');
-		$this->view->calm = ['sections' => $sections, 'continue' => $continue];
+		$this->view->calm = ['sections' => $sections, 'caughtUp' => $caughtUp, 'continue' => $continue, 'hideRead' => $hideRead];
+	}
+
+	public function hidereadAction(): void {
+		if (Minz_Request::isPost()) {
+			$this->extension->setHideRead(Minz_Request::paramBoolean('hide'));
+		}
+		Minz_Request::forward(['c' => 'calm', 'a' => 'index'], true);
 	}
 
 	public function feedAction(): void {

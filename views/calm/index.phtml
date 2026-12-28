@@ -2,7 +2,8 @@
 declare(strict_types=1);
 $sections = $this->calm['sections'];
 $continue = $this->calm['continue'];
-$total = array_sum(array_map('count', $sections));
+$caughtUp = $this->calm['caughtUp'];
+$total = array_sum(array_map('count', $sections)) + count($caughtUp);
 ?>
 <main id="calm" class="calm calm-home"
 	data-level-url="<?= CalmFormat::url('level') ?>"
@@ -31,6 +32,10 @@ $total = array_sum(array_map('count', $sections));
 	</section>
 	<?php } ?>
 
+	<?php if ($sections[CalmLevels::FRONT] === [] && $caughtUp !== []) { ?>
+	<p class="calm-allread">You have read everything on the front row.</p>
+	<?php } ?>
+
 	<section class="calm-section calm-front">
 		<?php foreach ($sections[CalmLevels::FRONT] as $item) { $feed = $item['feed']; ?>
 		<article class="calm-feed" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
@@ -49,6 +54,20 @@ $total = array_sum(array_map('count', $sections));
 		<?php } ?>
 	</section>
 
+	<?php if ($caughtUp !== []) { ?>
+	<section class="calm-section calm-caughtup">
+		<h2 class="calm-heading">Caught up</h2>
+		<ul class="calm-names">
+			<?php foreach ($caughtUp as $item) { $feed = $item['feed']; ?>
+			<li class="calm-feed" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
+				<?= CalmHtml::favicon($feed) ?><?= CalmHtml::feedLink($feed) ?><?= CalmHtml::trouble($feed) ?>
+				<?= CalmHtml::age($item['latest']) ?>
+			</li>
+			<?php } ?>
+		</ul>
+	</section>
+	<?php } ?>
+
 	<?php if ($sections[CalmLevels::BATCH] !== []) { ?>
 	<section class="calm-section calm-batch">
 		<h2 class="calm-heading">Batch</h2>
@@ -61,9 +80,13 @@ $total = array_sum(array_map('count', $sections));
 					<?= CalmHtml::age($item['latest']) ?>
 				</span>
 			</summary>
+			<?php if ($item['posts'] === []) { ?>
+			<p class="calm-empty">Nothing unread among the latest posts.</p>
+			<?php } else { ?>
 			<ul class="calm-posts">
 				<?php foreach ($item['posts'] as $post) { echo CalmHtml::post($post); } ?>
 			</ul>
+			<?php } ?>
 			<p class="calm-more"><?= CalmHtml::feedLink($feed) ?> <?= CalmHtml::levelSelect($feed, $item['level']) ?></p>
 		</details>
 		<?php } ?>

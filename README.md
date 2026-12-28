@@ -6,7 +6,7 @@ A calmer front page for [FreshRSS](https://freshrss.org), built from the ideas i
 
 ## What it does
 
-- **Front page.** Every blog, most recently published first, with its last few posts underneath. Read posts fade but stay where they were.
+- **Front page.** Every blog, most recently published first, with its last few posts underneath. Read posts fade but stay where they were, or switch on **Hide read** to drop them and tuck fully-read blogs into a short "Caught up" list.
 - **Levels.** Each blog is Front row, Batch, Shelf or Muted. One screen shows them all, and you drag a blog to change how loudly it speaks. Demote instead of unsubscribing.
 - **Filters you can see.** Each blog's page lists every post, including the hidden ones and the reason each was hidden. A new filter shows what it would hide before you save it.
 - **Resume reading.** Posts open on a page with nothing to collapse. Leave halfway and you come back to the same paragraph. The same works in FreshRSS's normal view after an accidental collapse.

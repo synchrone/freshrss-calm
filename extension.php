@@ -39,6 +39,7 @@ final class CalmExtension extends Minz_Extension {
 			'schema' => $this->getUserConfigurationInt('schema') ?? 0,
 			'posts_per_feed' => max(1, min(10, Minz_Request::paramInt('posts_per_feed') ?: self::DEFAULT_POSTS_PER_FEED)),
 			'hide_counts' => Minz_Request::paramBoolean('hide_counts'),
+			'hide_read' => $this->hideRead(),
 			'resume_stock' => Minz_Request::paramBoolean('resume_stock'),
 			'fullscreen_keys' => Minz_Request::paramBoolean('fullscreen_keys'),
 		]);
@@ -54,6 +55,14 @@ final class CalmExtension extends Minz_Extension {
 
 	public function postsPerFeed(): int {
 		return $this->getUserConfigurationInt('posts_per_feed') ?? self::DEFAULT_POSTS_PER_FEED;
+	}
+
+	public function hideRead(): bool {
+		return $this->getUserConfigurationBool('hide_read') ?? false;
+	}
+
+	public function setHideRead(bool $hide): void {
+		$this->setUserConfigurationValue('hide_read', $hide);
 	}
 
 	public function hideCounts(): bool {

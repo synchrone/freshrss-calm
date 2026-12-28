@@ -10,5 +10,13 @@ $action = Minz_Request::actionName();
 	<?php } else { ?>
 	<span class="calm-bar-gap"></span>
 	<?php } ?>
+	<?php if ($action === 'index') { $hiding = $this->calm['hideRead'] ?? false; ?>
+	<form method="post" action="<?= CalmFormat::url('hideread') ?>">
+		<?= CalmHtml::csrf() ?>
+		<input type="hidden" name="hide" value="<?= $hiding ? 0 : 1 ?>" />
+		<button type="submit" class="calm-toggle<?= $hiding ? ' is-on' : '' ?>" aria-pressed="<?= $hiding ? 'true' : 'false' ?>"
+			title="<?= $hiding ? 'Read posts are hidden. Click to show them again.' : 'Hide posts you have already read' ?>">Hide read</button>
+	</form>
+	<?php } ?>
 	<a class="calm-quiet" href="<?= _url('index', 'normal') ?>">Classic view</a>
 </nav>

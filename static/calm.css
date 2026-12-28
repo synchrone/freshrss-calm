@@ -53,6 +53,37 @@
 	color: var(--calm-faint);
 }
 
+.calm-bar form {
+	margin: 0;
+}
+
+@media (max-width: 34rem) {
+	.calm-bar {
+		flex-wrap: wrap;
+		row-gap: 0.6rem;
+	}
+
+	.calm-bar input[type="search"] {
+		order: 1;
+		flex-basis: 100%;
+		max-width: none;
+		margin: 0;
+	}
+
+	.calm-bar .calm-quiet {
+		margin-left: auto;
+	}
+}
+
+.calm-bar .calm-toggle {
+	color: var(--calm-soft);
+	white-space: nowrap;
+}
+
+.calm-bar .calm-toggle.is-on {
+	color: var(--calm-accent);
+}
+
 .calm-bar-gap {
 	flex: 1;
 }
@@ -200,6 +231,11 @@
 
 .calm-empty {
 	margin: 0.2rem 0 0 1.5rem;
+}
+
+.calm-allread {
+	margin: 1.5rem 0 0;
+	color: var(--calm-soft);
 }
 
 .calm-footnote,
