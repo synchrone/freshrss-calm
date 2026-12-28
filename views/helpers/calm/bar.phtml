@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+$action = Minz_Request::actionName();
+?>
+<nav class="calm-bar">
+	<a class="calm-brand<?= $action === 'index' ? ' is-here' : '' ?>" href="<?= CalmFormat::url('index') ?>">🌳 Calm</a>
+	<a class="<?= $action === 'levels' ? 'is-here' : '' ?>" href="<?= CalmFormat::url('levels') ?>">Levels</a>
+	<?php if ($action === 'index' || $action === 'levels') { ?>
+	<input type="search" id="calm-find" placeholder="Find a blog…" autocomplete="off" aria-label="Find a blog" />
+	<?php } else { ?>
+	<span class="calm-bar-gap"></span>
+	<?php } ?>
+	<a class="calm-quiet" href="<?= _url('index', 'normal') ?>">Classic view</a>
+</nav>

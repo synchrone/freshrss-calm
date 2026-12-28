@@ -1,0 +1,39 @@
+name: calm-dev
+
+services:
+  freshrss:
+    image: freshrss/freshrss:1.31.1
+    ports:
+      - "8089:80"
+    environment:
+      TZ: UTC
+      CRON_MIN: ""
+      FRESHRSS_ENV: development
+      FRESHRSS_INSTALL: "--base-url http://localhost:8089 --auth-type none --default-user admin --language en --db-type mysql --db-host db --db-user freshrss --db-password freshrss --db-base freshrss"
+      FRESHRSS_USER: "--user admin --language en"
+    volumes:
+      - ..:/var/www/FreshRSS/extensions/xExtension-Calm
+      - ./feeds.opml:/dev-data/feeds.opml:ro
+      - data:/var/www/FreshRSS/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: freshrss
+      MYSQL_USER: freshrss
+      MYSQL_PASSWORD: freshrss
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  data:
+  db:

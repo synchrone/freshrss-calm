@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+$entry = $this->calm['entry'];
+$feed = $this->calm['feed'];
+$back = $this->calm['backToFeed'] ? CalmFormat::url('feed', ['id' => $feed->id()]) : CalmFormat::url('index');
+$minutes = CalmFormat::minutes($this->calm['words']);
+$authors = implode(', ', $entry->authors());
+?>
+<main id="calm" class="calm calm-read"
+	data-entry="<?= $entry->id() ?>"
+	data-position-url="<?= CalmFormat::url('position') ?>"
+	data-position="<?= CalmFormat::text(json_encode($this->calm['position']) ?: 'null') ?>"
+	data-read-url="<?= _url('entry', 'read', 'id', $entry->id(), 'ajax', 1) ?>"
+	data-bookmark-url="<?= _url('entry', 'bookmark', 'id', $entry->id(), 'ajax', 1) ?>">
+	<div class="calm-progressbar" aria-hidden="true"><span></span></div>
+
+	<nav class="calm-bar">
+		<a class="calm-back" href="<?= $back ?>">← <?= $this->calm['backToFeed'] ? $feed->name() : 'Calm' ?></a>
+		<span class="calm-bar-gap"></span>
+		<a class="calm-quiet" href="<?= _url('index', 'normal', 'get', 'f_' . $feed->id()) ?>">Classic view</a>
+	</nav>
+
+	<article class="calm-article">
+		<header>
+			<p class="calm-kicker"><?= CalmHtml::favicon($feed) ?><?= CalmHtml::feedLink($feed) ?></p>
+			<h1><a href="<?= $entry->link() ?>" target="_blank" rel="noreferrer"><?= $entry->title() ?></a></h1>
+			<p class="calm-sub">
+				<span><?= $entry->date() ?></span>
+				<?php if ($authors !== '') { ?><span><?= $authors ?></span><?php } ?>
+				<?php if ($minutes !== '') { ?><span><?= $minutes ?></span><?php } ?>
+				<a href="<?= $entry->link() ?>" target="_blank" rel="noreferrer">Original ↗</a>
+				<button type="button" class="calm-toggle calm-star<?= $entry->isFavorite() ? ' is-on' : '' ?>" aria-pressed="<?= $entry->isFavorite() ? 'true' : 'false' ?>">★ Favourite</button>
+				<button type="button" class="calm-toggle calm-unread" aria-pressed="false">Keep unread</button>
+			</p>
+		</header>
+		<div class="content"><div class="text"><?= $entry->content(true) ?></div></div>
+		<footer>
+			<a class="calm-back" href="<?= $back ?>">← Back</a>
+		</footer>
+	</article>
+
+	<div class="calm-pill" hidden>
+		<span>Picked up where you left off, <b></b>.</span>
+		<button type="button" class="calm-restart">Start from the top</button>
+	</div>
+</main>

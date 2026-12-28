@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+$columns = $this->calm['columns'];
+?>
+<main id="calm" class="calm calm-levels" data-level-url="<?= CalmFormat::url('level') ?>">
+	<?php $this->renderHelper('calm/bar'); ?>
+
+	<p class="calm-lede">Every subscription, by how loudly it gets to speak. Drag a blog to another column, or use its menu.</p>
+
+	<div class="calm-columns">
+		<?php foreach ($columns as $level => $items) { ?>
+		<section class="calm-column" data-level="<?= $level ?>">
+			<h2 class="calm-heading"><?= CalmLevels::LABELS[$level] ?> <span class="calm-count"><?= count($items) ?></span></h2>
+			<p class="calm-hint"><?= CalmLevels::HINTS[$level] ?></p>
+			<ul class="calm-names">
+				<?php foreach ($items as $item) { $feed = $item['feed']; ?>
+				<li class="calm-feed" draggable="true" data-feed="<?= $feed->id() ?>" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
+					<?= CalmHtml::favicon($feed) ?><?= CalmHtml::feedLink($feed) ?><?= CalmHtml::trouble($feed) ?>
+					<?= CalmHtml::age($item['latest']) ?>
+					<?= CalmHtml::levelSelect($feed, $level) ?>
+				</li>
+				<?php } ?>
+			</ul>
+		</section>
+		<?php } ?>
+	</div>
+
+	<p class="calm-nomatch" hidden>No blog matches that.</p>
+</main>

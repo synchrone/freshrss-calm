@@ -1,0 +1,8 @@
+{
+	"name": "Calm",
+	"author": "synchrone",
+	"description": "A calm front page: every blog with its latest posts, subscription levels on one screen, per-feed filters you can see, and reading that resumes where you left off.",
+	"version": "0.1.0",
+	"entrypoint": "Calm",
+	"type": "user"
+}

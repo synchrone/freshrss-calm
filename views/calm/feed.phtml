@@ -1,0 +1,92 @@
+<?php
+declare(strict_types=1);
+$feed = $this->calm['feed'];
+$rules = $this->calm['rules'];
+$shown = $this->calm['shown'];
+$filtered = $this->calm['filtered'];
+$self = CalmFormat::url('feed', ['id' => $feed->id()]);
+$tags = [];
+foreach (array_merge($shown, $filtered) as $post) {
+	foreach ($post['tags'] as $tag) {
+		$tags[$tag] = ($tags[$tag] ?? 0) + 1;
+	}
+}
+arsort($tags);
+?>
+<main id="calm" class="calm calm-feedpage" data-feed="<?= $feed->id() ?>" data-level-url="<?= CalmFormat::url('level') ?>">
+	<?php $this->renderHelper('calm/bar'); ?>
+
+	<header class="calm-feedhead">
+		<h1><?= CalmHtml::favicon($feed) ?><?= $feed->name() ?><?= CalmHtml::trouble($feed) ?></h1>
+		<p class="calm-sub">
+			<?= CalmHtml::levelSelect($feed, $this->calm['level']) ?>
+			<?php if ($feed->website() !== '') { ?><a href="<?= $feed->website() ?>" target="_blank" rel="noreferrer">Website ↗</a><?php } ?>
+			<a href="<?= _url('index', 'normal', 'get', 'f_' . $feed->id()) ?>">Classic view</a>
+			<a href="<?= _url('subscription', 'feed', 'id', $feed->id()) ?>">Feed settings</a>
+		</p>
+	</header>
+
+	<section class="calm-section calm-rules">
+		<h2 class="calm-heading">Filters</h2>
+		<?php if ($rules === []) { ?>
+		<p class="calm-empty">None. Every post from this blog can appear on the front page.</p>
+		<?php } else { ?>
+		<ul class="calm-rulelist">
+			<?php foreach ($rules as $index => $rule) { ?>
+			<li>
+				<form method="post" action="<?= $self ?>">
+					<?= CalmHtml::csrf() ?>
+					<input type="hidden" name="do" value="remove" />
+					<input type="hidden" name="rule" value="<?= $index ?>" />
+					<button type="submit" class="calm-chip calm-rule" title="Remove this filter">Hide when <?= CalmFormat::text(CalmRules::describe($rule)) ?> <span aria-hidden="true">×</span></button>
+				</form>
+			</li>
+			<?php } ?>
+		</ul>
+		<?php } ?>
+		<form method="post" action="<?= $self ?>" class="calm-addrule">
+			<?= CalmHtml::csrf() ?>
+			<label for="calm-kind">Hide posts where</label>
+			<select name="kind" id="calm-kind">
+				<option value="title:contains">title contains</option>
+				<option value="tag:is">tag is</option>
+				<option value="author:is">author is</option>
+				<option value="words:lt">words are fewer than</option>
+				<option value="words:gt">words are more than</option>
+			</select>
+			<input type="text" name="value" id="calm-value" required autocomplete="off" list="calm-tags" aria-label="Value" />
+			<button type="submit" class="btn">Add filter</button>
+			<span class="calm-preview" aria-live="polite"></span>
+		</form>
+		<datalist id="calm-tags">
+			<?php foreach (array_slice(array_keys($tags), 0, 40) as $tag) { ?><option value="<?= CalmFormat::text((string)$tag) ?>"></option><?php } ?>
+		</datalist>
+	</section>
+
+	<section class="calm-section">
+		<h2 class="calm-heading">Posts</h2>
+		<?php if ($shown === []) { ?>
+		<p class="calm-empty">Nothing here.</p>
+		<?php } else { ?>
+		<ul class="calm-posts" id="calm-shown">
+			<?php foreach ($shown as $post) { echo CalmHtml::post($post, ['from' => 'feed'], true); } ?>
+		</ul>
+		<?php } ?>
+	</section>
+
+	<?php if ($filtered !== []) { ?>
+	<section class="calm-section calm-filtered">
+		<h2 class="calm-heading">Filtered <span class="calm-count"><?= count($filtered) ?></span></h2>
+		<ul class="calm-posts">
+			<?php foreach ($filtered as $post) { echo CalmHtml::post($post, ['from' => 'feed']); } ?>
+		</ul>
+	</section>
+	<?php } ?>
+
+	<p class="calm-footnote">
+		Showing the latest <?= $this->calm['loaded'] ?> of <?= $this->calm['total'] ?>.
+		<?php if ($this->calm['loaded'] < $this->calm['total']) { ?>
+		<a href="<?= CalmFormat::url('feed', ['id' => $feed->id(), 'pages' => $this->calm['pages'] + 1]) ?>">Show older</a>
+		<?php } ?>
+	</p>
+</main>

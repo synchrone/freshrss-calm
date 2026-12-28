@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+?>
+<form action="<?= _url('extension', 'configure', 'e', urlencode($this->getName())) ?>" method="post">
+	<input type="hidden" name="_csrf" value="<?= FreshRSS_Auth::csrfToken() ?>" />
+
+	<div class="form-group">
+		<label class="group-name" for="calm-posts-per-feed">Posts per blog on the front page</label>
+		<div class="group-controls">
+			<input type="number" id="calm-posts-per-feed" name="posts_per_feed" min="1" max="10" value="<?= $this->postsPerFeed() ?>" />
+		</div>
+	</div>
+
+	<div class="form-group">
+		<div class="group-controls">
+			<label class="checkbox" for="calm-resume-stock">
+				<input type="checkbox" id="calm-resume-stock" name="resume_stock" value="1"<?= $this->resumeInStockViews() ? ' checked' : '' ?> />
+				Remember where I stopped reading in the classic views too
+			</label>
+		</div>
+	</div>
+
+	<div class="form-group">
+		<div class="group-controls">
+			<label class="checkbox" for="calm-fullscreen-keys">
+				<input type="checkbox" id="calm-fullscreen-keys" name="fullscreen_keys" value="1"<?= $this->fullscreenKeys() ? ' checked' : '' ?> />
+				While a video is fullscreen, F leaves fullscreen and FreshRSS shortcuts stay quiet
+			</label>
+		</div>
+	</div>
+
+	<div class="form-group">
+		<div class="group-controls">
+			<label class="checkbox" for="calm-hide-counts">
+				<input type="checkbox" id="calm-hide-counts" name="hide_counts" value="1"<?= $this->hideCounts() ? ' checked' : '' ?> />
+				Hide unread counts in the classic sidebar
+			</label>
+		</div>
+	</div>
+
+	<div class="form-group form-actions">
+		<div class="group-controls">
+			<button type="submit" class="btn btn-important">Save</button>
+		</div>
+	</div>
+</form>

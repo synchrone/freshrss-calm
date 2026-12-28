@@ -1,0 +1,92 @@
+<?php
+declare(strict_types=1);
+$sections = $this->calm['sections'];
+$continue = $this->calm['continue'];
+$total = array_sum(array_map('count', $sections));
+?>
+<main id="calm" class="calm calm-home"
+	data-level-url="<?= CalmFormat::url('level') ?>"
+	data-position-url="<?= CalmFormat::url('position') ?>">
+	<?php $this->renderHelper('calm/bar'); ?>
+
+	<?php if ($total === 0) { ?>
+	<p class="calm-empty">No subscriptions yet. <a href="<?= _url('subscription', 'add') ?>">Add a blog</a> and it will appear here.</p>
+	<?php } ?>
+
+	<?php if ($continue !== []) { ?>
+	<section class="calm-section calm-continue">
+		<h2 class="calm-heading">Continue reading</h2>
+		<ul class="calm-posts">
+			<?php foreach ($continue as $item) { ?>
+			<li class="calm-post">
+				<a href="<?= CalmFormat::url('read', ['id' => $item['id']]) ?>"><?= $item['title'] ?></a>
+				<span class="calm-meta">
+					<span class="calm-from"><?= $item['feedName'] ?></span>
+					<span class="calm-progress"><?= CalmFormat::percent($item['position']['progress']) ?></span>
+					<button type="button" class="calm-dismiss" data-entry="<?= $item['id'] ?>" title="Forget where I stopped">×</button>
+				</span>
+			</li>
+			<?php } ?>
+		</ul>
+	</section>
+	<?php } ?>
+
+	<section class="calm-section calm-front">
+		<?php foreach ($sections[CalmLevels::FRONT] as $item) { $feed = $item['feed']; ?>
+		<article class="calm-feed" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
+			<h2 class="calm-feed-title">
+				<?= CalmHtml::favicon($feed) ?><?= CalmHtml::feedLink($feed) ?><?= CalmHtml::trouble($feed) ?>
+				<?= CalmHtml::levelSelect($feed, $item['level']) ?>
+			</h2>
+			<?php if ($item['posts'] === []) { ?>
+			<p class="calm-empty">Nothing to show yet.</p>
+			<?php } else { ?>
+			<ul class="calm-posts">
+				<?php foreach ($item['posts'] as $post) { echo CalmHtml::post($post); } ?>
+			</ul>
+			<?php } ?>
+		</article>
+		<?php } ?>
+	</section>
+
+	<?php if ($sections[CalmLevels::BATCH] !== []) { ?>
+	<section class="calm-section calm-batch">
+		<h2 class="calm-heading">Batch</h2>
+		<?php foreach ($sections[CalmLevels::BATCH] as $item) { $feed = $item['feed']; ?>
+		<details class="calm-feed" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
+			<summary>
+				<?= CalmHtml::favicon($feed) ?><span class="calm-name"><?= $feed->name() ?></span><?= CalmHtml::trouble($feed) ?>
+				<span class="calm-meta">
+					<?php if ($item['recent'] > 0) { ?><span class="calm-recent"><?= $item['recent'] ?> this week</span><?php } ?>
+					<?= CalmHtml::age($item['latest']) ?>
+				</span>
+			</summary>
+			<ul class="calm-posts">
+				<?php foreach ($item['posts'] as $post) { echo CalmHtml::post($post); } ?>
+			</ul>
+			<p class="calm-more"><?= CalmHtml::feedLink($feed) ?> <?= CalmHtml::levelSelect($feed, $item['level']) ?></p>
+		</details>
+		<?php } ?>
+	</section>
+	<?php } ?>
+
+	<?php foreach ([CalmLevels::SHELF, CalmLevels::MUTED] as $level) { if ($sections[$level] === []) { continue; } ?>
+	<section class="calm-section calm-<?= $level ?>"<?= $level === CalmLevels::MUTED ? ' hidden data-only-when-finding' : '' ?>>
+		<h2 class="calm-heading"><?= CalmLevels::LABELS[$level] ?></h2>
+		<ul class="calm-names">
+			<?php foreach ($sections[$level] as $item) { $feed = $item['feed']; ?>
+			<li class="calm-feed" data-name="<?= CalmFormat::text(mb_strtolower($feed->name(true))) ?>">
+				<?= CalmHtml::favicon($feed) ?><?= CalmHtml::feedLink($feed) ?><?= CalmHtml::trouble($feed) ?>
+				<?= CalmHtml::age($item['latest']) ?>
+			</li>
+			<?php } ?>
+		</ul>
+	</section>
+	<?php } ?>
+
+	<p class="calm-nomatch" hidden>No blog matches that.</p>
+
+	<?php if ($sections[CalmLevels::MUTED] !== []) { ?>
+	<p class="calm-footnote"><?= count($sections[CalmLevels::MUTED]) ?> muted, not shown here. <a href="<?= CalmFormat::url('levels') ?>">Levels</a></p>
+	<?php } ?>
+</main>
