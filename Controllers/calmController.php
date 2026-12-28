@@ -23,6 +23,7 @@ final class FreshExtension_calm_Controller extends FreshRSS_ActionController {
 		}
 		$this->extension = $extension;
 		$this->store = $extension->store();
+		$this->view->html_url = Minz_Url::display(['c' => 'index', 'a' => 'index'], 'html', 'root');
 		$this->_csp([
 			'default-src' => "'self'",
 			'frame-src' => '*',
@@ -33,6 +34,10 @@ final class FreshExtension_calm_Controller extends FreshRSS_ActionController {
 	}
 
 	public function indexAction(): void {
+		if (Minz_Request::paramString('get') !== '' || Minz_Request::paramString('search') !== '') {
+			Minz_Request::forward(['c' => 'index', 'a' => 'normal']);
+			return;
+		}
 		$perFeed = $this->extension->postsPerFeed();
 		$hideRead = $this->extension->hideRead();
 		$candidates = $this->store->latestPerFeed(max($perFeed, self::BATCH_POSTS) + self::CANDIDATE_MARGIN);
